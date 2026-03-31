@@ -1,0 +1,2428 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Friend Party! 🎉</title>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Fredoka:wght@400;600&display=swap"
+    rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --rainbow-1: #FF6B6B;
+      --rainbow-2: #FF9F43;
+      --rainbow-3: #FECA57;
+      --rainbow-4: #48DBAB;
+      --rainbow-5: #5F9DF7;
+      --rainbow-6: #9B59B6;
+      --rainbow-7: #FF6BB5;
+    }
+
+    body {
+      min-height: 100vh;
+      background: #ffd1dc url('unicorn-bg.png') no-repeat center center fixed;
+      background-size: cover;
+      font-family: 'Fredoka', sans-serif;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Magical sparkles background */
+    .sparkles {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    #canvas-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      /* Behind content but accessible */
+      opacity: 0.9;
+    }
+
+    .sparkle {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      background: white;
+      border-radius: 50%;
+      box-shadow: 0 0 10px 2px rgba(255, 255, 255, 0.8);
+      animation: sparkleAnim 3s infinite ease-in-out;
+    }
+
+    @keyframes sparkleAnim {
+
+      0%,
+      100% {
+        opacity: 0;
+        transform: scale(0.5) translateY(0);
+      }
+
+      50% {
+        opacity: 1;
+        transform: scale(1.2) translateY(-20px);
+      }
+    }
+
+
+    /* Main container */
+    .container {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 40px;
+      padding: 40px;
+      width: 100%;
+      max-width: 1200px;
+    }
+
+    /* Instructions */
+    .instructions {
+      font-size: 32px;
+      color: #ff69b4;
+      /* Hot pink */
+      text-align: center;
+      text-shadow: 2px 2px 4px rgba(255, 255, 255, 0.8);
+      font-weight: 800;
+      animation: float 3s ease-in-out infinite;
+      background: rgba(255, 255, 255, 0.5);
+      padding: 10px 30px;
+      border-radius: 50px;
+      backdrop-filter: blur(10px);
+    }
+
+    @keyframes float {
+
+      0%,
+      100% {
+        transform: translateY(0);
+      }
+
+      50% {
+        transform: translateY(-10px);
+      }
+    }
+
+    /* Typing area */
+    .typing-area {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      min-height: 160px;
+      padding: 30px;
+      background: rgba(255, 255, 255, 0.4);
+      border-radius: 40px;
+      border: 4px solid #ffb6c1;
+      width: 100%;
+      max-width: 900px;
+      backdrop-filter: blur(15px);
+      box-shadow: 0 15px 35px rgba(255, 182, 193, 0.4);
+    }
+
+    /* Individual letters */
+    .letter {
+      font-family: 'Baloo 2', cursive;
+      font-size: 120px;
+      font-weight: 800;
+      line-height: 1;
+      text-transform: uppercase;
+      animation: popIn 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+      text-shadow:
+        0 4px 0 rgba(0, 0, 0, 0.2),
+        0 8px 20px rgba(0, 0, 0, 0.3);
+      cursor: default;
+      user-select: none;
+      transition: transform 0.1s ease;
+    }
+
+    .letter:hover {
+      transform: scale(1.1) rotate(-5deg);
+    }
+
+    .letter.wiggle {
+      animation: wiggle 0.5s ease-in-out;
+    }
+
+    @keyframes popIn {
+      0% {
+        transform: scale(0) rotate(-20deg);
+        opacity: 0;
+      }
+
+      60% {
+        transform: scale(1.2) rotate(5deg);
+      }
+
+      100% {
+        transform: scale(1) rotate(0deg);
+        opacity: 1;
+      }
+    }
+
+    @keyframes wiggle {
+
+      0%,
+      100% {
+        transform: rotate(0deg);
+      }
+
+      25% {
+        transform: rotate(-10deg);
+      }
+
+      75% {
+        transform: rotate(10deg);
+      }
+    }
+
+    /* Cursor blink */
+    .cursor {
+      width: 8px;
+      height: 100px;
+      background: #ff69b4;
+      border-radius: 4px;
+      animation: blink 1s infinite;
+      align-self: center;
+      box-shadow: 0 0 10px #ff69b4;
+    }
+
+    @keyframes blink {
+
+      0%,
+      50% {
+        opacity: 1;
+      }
+
+      51%,
+      100% {
+        opacity: 0;
+      }
+    }
+
+    /* Celebration overlay */
+    .celebration {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .celebration.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .celebration-bg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at center, rgba(0, 0, 0, 0.3) 0%, rgba(0, 0, 0, 0.8) 100%);
+    }
+
+    .celebration-content {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 30px;
+      animation: celebrationPop 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    }
+
+    @keyframes celebrationPop {
+      0% {
+        transform: scale(0) rotate(-10deg);
+      }
+
+      100% {
+        transform: scale(1) rotate(0deg);
+      }
+    }
+
+    .celebration-emoji {
+      font-size: 150px;
+      animation: bounce 0.6s ease-in-out infinite;
+    }
+
+    @keyframes bounce {
+
+      0%,
+      100% {
+        transform: translateY(0) scale(1);
+      }
+
+      50% {
+        transform: translateY(-30px) scale(1.1);
+      }
+    }
+
+    .celebration-name {
+      font-family: 'Baloo 2', cursive;
+      font-size: 100px;
+      font-weight: 800;
+      text-transform: uppercase;
+      background: linear-gradient(45deg, var(--rainbow-1), var(--rainbow-2), var(--rainbow-3), var(--rainbow-4), var(--rainbow-5), var(--rainbow-6), var(--rainbow-7));
+      background-size: 300% 300%;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: rainbow 2s ease infinite, textPulse 0.5s ease-in-out infinite alternate;
+      text-shadow: none;
+      filter: drop-shadow(0 10px 30px rgba(0, 0, 0, 0.5));
+    }
+
+    @keyframes rainbow {
+      0% {
+        background-position: 0% 50%;
+      }
+
+      50% {
+        background-position: 100% 50%;
+      }
+
+      100% {
+        background-position: 0% 50%;
+      }
+    }
+
+    @keyframes textPulse {
+      0% {
+        transform: scale(1);
+      }
+
+      100% {
+        transform: scale(1.05);
+      }
+    }
+
+    .celebration-message {
+      font-size: 36px;
+      color: white;
+      animation: fadeInUp 0.5s ease 0.3s both;
+    }
+
+    @keyframes fadeInUp {
+      0% {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Confetti */
+    .confetti {
+      position: fixed;
+      width: 15px;
+      height: 15px;
+      top: -20px;
+      z-index: 101;
+      animation: confettiFall linear forwards;
+    }
+
+    @keyframes confettiFall {
+      0% {
+        transform: translateY(0) rotate(0deg);
+        opacity: 1;
+      }
+
+      100% {
+        transform: translateY(100vh) rotate(720deg);
+        opacity: 0;
+      }
+    }
+
+    /* Mystery guest */
+    .mystery-emoji {
+      animation: mysteryWiggle 0.3s ease-in-out infinite;
+    }
+
+    @keyframes mysteryWiggle {
+
+      0%,
+      100% {
+        transform: rotate(-5deg);
+      }
+
+      50% {
+        transform: rotate(5deg);
+      }
+    }
+
+    /* Guest playground overlay */
+    .party-area {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .party-floor {
+      display: none;
+    }
+
+    @keyframes discoFloor {
+      0% {
+        background-position: 0% 0%;
+      }
+
+      100% {
+        background-position: 200% 0%;
+      }
+    }
+
+    .party-guests {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .guest-container {
+      position: absolute;
+      width: calc(clamp(56px, 7vw, 96px) + 34px);
+      height: calc(clamp(56px, 7vw, 96px) + 58px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      will-change: transform;
+      overflow: visible;
+      transform-origin: center center;
+    }
+
+    .guest {
+      font-size: clamp(56px, 7vw, 96px);
+      cursor: default;
+      line-height: 1;
+      transition: transform 0.2s ease;
+      filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.3));
+      user-select: none;
+    }
+
+    /* Different dance animations */
+    .dance-1 {
+      animation: dance1 0.6s ease-in-out infinite;
+    }
+
+    .dance-2 {
+      animation: dance2 0.5s ease-in-out infinite;
+    }
+
+    .dance-3 {
+      animation: dance3 0.7s ease-in-out infinite;
+    }
+
+    .dance-4 {
+      animation: dance4 0.55s ease-in-out infinite;
+    }
+
+    .dance-5 {
+      animation: dance5 0.65s ease-in-out infinite;
+    }
+
+    @keyframes dance1 {
+
+      0%,
+      100% {
+        transform: translateY(0) rotate(-5deg);
+      }
+
+      50% {
+        transform: translateY(-15px) rotate(5deg);
+      }
+    }
+
+    @keyframes dance2 {
+
+      0%,
+      100% {
+        transform: translateY(0) scaleX(1);
+      }
+
+      25% {
+        transform: translateY(-10px) scaleX(0.9);
+      }
+
+      50% {
+        transform: translateY(0) scaleX(1.1);
+      }
+
+      75% {
+        transform: translateY(-10px) scaleX(0.9);
+      }
+    }
+
+    @keyframes dance3 {
+
+      0%,
+      100% {
+        transform: translateY(0) rotate(0deg);
+      }
+
+      25% {
+        transform: translateY(-12px) rotate(-10deg);
+      }
+
+      75% {
+        transform: translateY(-12px) rotate(10deg);
+      }
+    }
+
+    @keyframes dance4 {
+
+      0%,
+      100% {
+        transform: translateY(0) scale(1);
+      }
+
+      50% {
+        transform: translateY(-18px) scale(1.1);
+      }
+    }
+
+    @keyframes dance5 {
+
+      0%,
+      100% {
+        transform: translateX(0) translateY(0);
+      }
+
+      25% {
+        transform: translateX(-5px) translateY(-10px);
+      }
+
+      50% {
+        transform: translateX(0) translateY(0);
+      }
+
+      75% {
+        transform: translateX(5px) translateY(-10px);
+      }
+    }
+
+    .guest-name {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      color: white;
+      text-transform: capitalize;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+      background: rgba(0, 0, 0, 0.3);
+      padding: 2px 8px;
+      border-radius: 10px;
+      margin-top: 2px;
+      max-width: 110px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .guest-bubble {
+      position: absolute;
+      left: 50%;
+      top: 2px;
+      transform: translate(-50%, -105%) scale(0.9);
+      opacity: 0;
+      background: rgba(255, 255, 255, 0.95);
+      color: #6b2b62;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 1.25;
+      text-align: center;
+      padding: 8px 12px;
+      border-radius: 14px;
+      max-width: 220px;
+      min-width: 120px;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.22);
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .guest-bubble::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: -8px;
+      border: 8px solid transparent;
+      border-top-color: rgba(255, 255, 255, 0.95);
+      border-bottom: 0;
+    }
+
+    .guest-bubble.active {
+      opacity: 1;
+      transform: translate(-50%, -120%) scale(1);
+    }
+
+    /* Disco lights */
+    .disco-light {
+      position: fixed;
+      width: 200px;
+      height: 200px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 49;
+      opacity: 0.15;
+      filter: blur(60px);
+    }
+
+    .disco-light-1 {
+      background: #FF6B6B;
+      animation: discoMove1 4s ease-in-out infinite;
+    }
+
+    .disco-light-2 {
+      background: #5F9DF7;
+      animation: discoMove2 5s ease-in-out infinite;
+    }
+
+    .disco-light-3 {
+      background: #48DBAB;
+      animation: discoMove3 4.5s ease-in-out infinite;
+    }
+
+    @keyframes discoMove1 {
+
+      0%,
+      100% {
+        top: 60%;
+        left: 10%;
+      }
+
+      50% {
+        top: 70%;
+        left: 30%;
+      }
+    }
+
+    @keyframes discoMove2 {
+
+      0%,
+      100% {
+        top: 65%;
+        right: 10%;
+      }
+
+      50% {
+        top: 75%;
+        right: 25%;
+      }
+    }
+
+    @keyframes discoMove3 {
+
+      0%,
+      100% {
+        top: 70%;
+        left: 45%;
+      }
+
+      50% {
+        top: 60%;
+        left: 55%;
+      }
+    }
+
+    /* Letter delete animation */
+    .letter.removing {
+      animation: poof 0.3s ease forwards;
+    }
+
+    @keyframes poof {
+      0% {
+        transform: scale(1);
+        opacity: 1;
+      }
+
+      50% {
+        transform: scale(1.5);
+        opacity: 0.5;
+      }
+
+      100% {
+        transform: scale(0);
+        opacity: 0;
+      }
+    }
+
+    /* Hidden input for mobile */
+    .hidden-input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Hint text */
+    .hint {
+      position: fixed;
+      bottom: 140px;
+      font-size: 22px;
+      color: #ff69b4;
+      text-align: center;
+      background: rgba(255, 255, 255, 0.6);
+      padding: 5px 20px;
+      border-radius: 20px;
+      font-weight: 600;
+    }
+
+    /* Firework burst */
+    .firework {
+      position: fixed;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      animation: fireworkBurst 0.8s ease-out forwards;
+    }
+
+    @keyframes fireworkBurst {
+      0% {
+        transform: scale(0);
+        opacity: 1;
+      }
+
+      100% {
+        transform: scale(20);
+        opacity: 0;
+      }
+    }
+
+    /* Voice Mode/Big Hint */
+    .controls {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 20px;
+      z-index: 10;
+    }
+
+    .mic-btn {
+      background: rgba(255, 255, 255, 0.15);
+      border: 3px solid rgba(255, 255, 255, 0.5);
+      border-radius: 50%;
+      width: 70px;
+      height: 70px;
+      font-size: 32px;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      outline: none;
+    }
+
+    .mic-btn:hover {
+      background: rgba(255, 255, 255, 0.3);
+      transform: scale(1.1) rotate(5deg);
+      box-shadow: 0 0 20px rgba(255, 255, 255, 0.3);
+    }
+
+    .mic-btn.listening {
+      background: #ff4757;
+      border-color: #ff6b81;
+      animation: pulse-red 1.5s infinite;
+    }
+
+    @keyframes pulse-red {
+      0% {
+        box-shadow: 0 0 0 0 rgba(255, 71, 87, 0.7);
+        transform: scale(1);
+      }
+
+      70% {
+        box-shadow: 0 0 0 20px rgba(255, 71, 87, 0);
+        transform: scale(1.1);
+      }
+
+      100% {
+        box-shadow: 0 0 0 0 rgba(255, 71, 87, 0);
+        transform: scale(1);
+      }
+    }
+
+    .big-hint {
+      font-family: 'Baloo 2', cursive;
+      font-size: 80px;
+      color: rgba(255, 255, 255, 0.4);
+      letter-spacing: 15px;
+      min-height: 100px;
+      margin: 10px 0;
+      text-transform: uppercase;
+      text-align: center;
+      text-shadow: 4px 4px 0 rgba(255, 105, 180, 0.4), 0 0 20px rgba(255, 255, 255, 0.8);
+      transition: all 0.5s ease;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .big-hint.active {
+      color: #ff1493;
+      /* Deep Pink for better visibility */
+      text-shadow: 4px 4px 0 white, 0 0 30px rgba(255, 105, 180, 0.6);
+      transform: scale(1.05);
+      opacity: 1 !important;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="canvas-container"></div>
+  <div class="sparkles" id="sparkles"></div>
+
+  <!-- Disco lights for party atmosphere -->
+  <div class="disco-light disco-light-1" style="background: #ff69b4; opacity: 0.2;"></div>
+  <div class="disco-light disco-light-2" style="background: #ffc0cb; opacity: 0.2;"></div>
+  <div class="disco-light disco-light-3" style="background: #ffffff; opacity: 0.2;"></div>
+
+  <div class="container">
+    <div class="controls">
+      <button class="mic-btn" id="micBtn" title="Speak a name"
+        style="background: rgba(255, 105, 180, 0.3); border-color: #ff69b4;">🎤</button>
+    </div>
+
+    <div class="big-hint" id="bigHint" style="color: #ff69b4; opacity: 0.5;"></div>
+    <div class="instructions" id="instructions">
+      Type a friend's name! 🦄✨
+    </div>
+
+    <div class="typing-area" id="typingArea">
+      <div class="cursor"></div>
+    </div>
+  </div>
+
+  <div class="hint">Press ENTER when done! 🌈</div>
+
+  <div class="party-area">
+    <div class="party-floor"
+      style="background: linear-gradient(90deg, #ffb6c144, #ff69b444, #ffb6c144); animation-duration: 5s;"></div>
+    <div class="party-guests" id="partyGuests"></div>
+  </div>
+
+  <div class="celebration" id="celebration">
+    <div class="celebration-bg"></div>
+    <div class="celebration-content">
+      <div class="celebration-emoji" id="celebrationEmoji">🎉</div>
+      <div class="celebration-name" id="celebrationName"></div>
+      <div class="celebration-message" id="celebrationMessage">Joined the party!</div>
+    </div>
+  </div>
+
+  <input type="text" class="hidden-input" id="hiddenInput" autocomplete="off" autocapitalize="off">
+
+  <script>
+    // Friends data with cute animals - consistent mapping
+    const friends = {
+      // Existing Friends & Animals
+      'amelia': { emoji: '🐼', color: '#FF6B6B' },
+      'panda': { emoji: '🐼', color: '#FF6B6B' },
+      'olivia': { emoji: '🦊', color: '#FF9F43' },
+      'fox': { emoji: '🦊', color: '#FF9F43' },
+      'cynthia': { emoji: '🐱', color: '#FECA57' },
+      'cat': { emoji: '🐱', color: '#FECA57' },
+      'kitty': { emoji: '🐱', color: '#FECA57' },
+      'isabella': { emoji: '🦋', color: '#48DBAB' },
+      'butterfly': { emoji: '🦋', color: '#48DBAB' },
+      'isabelle': { emoji: '🐨', color: '#5F9DF7' },
+      'koala': { emoji: '🐨', color: '#5F9DF7' },
+      'josephine': { emoji: '🦄', color: '#9B59B6' },
+      'unicorn': { emoji: '🦄', color: '#9B59B6' },
+      'nizi': { emoji: '🐰', color: '#FF6BB5' },
+      'bunny': { emoji: '🐰', color: '#FF6BB5' },
+      'luna': { emoji: '🐇', color: '#A29BFE' },
+      'rabbit': { emoji: '🐇', color: '#A29BFE' },
+      'zoe': { emoji: '🦁', color: '#FD79A8' },
+      'lion': { emoji: '🦁', color: '#FD79A8' },
+      'dianne': { emoji: '🐬', color: '#00CEC9' },
+      'dolphin': { emoji: '🐬', color: '#00CEC9' },
+      'audrey': { emoji: '🦢', color: '#E17055' },
+      'swan': { emoji: '🦢', color: '#E17055' },
+      'gina': { emoji: '🐥', color: '#FDCB6E' },
+      'chick': { emoji: '🐥', color: '#FDCB6E' },
+      'noah': { emoji: '🐻', color: '#74B9FF' },
+      'bear': { emoji: '🐻', color: '#74B9FF' },
+      'sofia': { emoji: '🦩', color: '#DDA0DD' },
+      'flamingo': { emoji: '🦩', color: '#DDA0DD' },
+      'rjay': { emoji: '🦅', color: '#FF7675' },
+      'eagle': { emoji: '🦅', color: '#FF7675' },
+      'jax': { emoji: '🐯', color: '#00B894' },
+      'tiger': { emoji: '🐯', color: '#00B894' },
+      'charmaine': { emoji: '🦜', color: '#E056FD' },
+      'parrot': { emoji: '🦜', color: '#E056FD' },
+      
+      // More Friends
+      'aiden': { emoji: '🦦', color: '#7ED6DF' },
+      'jordan': { emoji: '🐶', color: '#A29BFE' },
+      'luoyi': { emoji: '🐣', color: '#FDCB6E' },
+      'moyi': { emoji: '🐹', color: '#FAB1A0' },
+      'ashvie': { emoji: '🦥', color: '#DDA0DD' },
+      'anushka': { emoji: '🦄', color: '#9B59B6' },
+      'lucy': { emoji: '🦊', color: '#FF9F43' },
+      'julian': { emoji: '🐼', color: '#FF6B6B' },
+      'ollie': { emoji: '🐨', color: '#5F9DF7' },
+      'oliver': { emoji: '🦁', color: '#FD79A8' },
+
+      // Animals
+      'dog': { emoji: '🐶', color: '#A29BFE' },
+      'puppy': { emoji: '🐶', color: '#A29BFE' },
+      'mouse': { emoji: '🐭', color: '#81ECEC' },
+      'hamster': { emoji: '�', color: '#FAB1A0' },
+      'cow': { emoji: '🐮', color: '#FDCB6E' },
+      'pig': { emoji: '🐷', color: '#FF7675' },
+      'piggy': { emoji: '🐷', color: '#FF7675' },
+      'frog': { emoji: '🐸', color: '#00B894' },
+      'monkey': { emoji: '🐵', color: '#D6A2E8' },
+      'chicken': { emoji: '�', color: '#FD79A8' },
+      'penguin': { emoji: '🐧', color: '#74B9FF' },
+      'bird': { emoji: '🐦', color: '#55EFC4' },
+      'duck': { emoji: '🦆', color: '#FDCB6E' },
+      'owl': { emoji: '🦉', color: '#6C5CE7' },
+      'bee': { emoji: '🐝', color: '#FFEAA7' },
+      'ladybug': { emoji: '🐞', color: '#FF6B6B' },
+      'fish': { emoji: '�', color: '#74B9FF' },
+      'whale': { emoji: '🐳', color: '#0984E3' },
+      'shark': { emoji: '🦈', color: '#636E72' },
+      'octopus': { emoji: '🐙', color: '#E17055' },
+      'crab': { emoji: '🦀', color: '#FF7675' },
+      'turtle': { emoji: '🐢', color: '#00B894' },
+      'dinosaur': { emoji: '🦖', color: '#27AE60' },
+      't-rex': { emoji: '🦖', color: '#27AE60' },
+      'dragon': { emoji: '🐉', color: '#E84393' },
+      'snail': { emoji: '🐌', color: '#FDCB6E' },
+      'caterpillar': { emoji: '�', color: '#55EFC4' },
+      'ant': { emoji: '🐜', color: '#2D3436' },
+      'horse': { emoji: '🐴', color: '#D35400' },
+      'sheep': { emoji: '🐑', color: '#B2BEC3' },
+      'goat': { emoji: '🐐', color: '#A29BFE' },
+      'elephant': { emoji: '🐘', color: '#74B9FF' },
+      'giraffe': { emoji: '🦒', color: '#FDCB6E' },
+      'zebra': { emoji: '�', color: '#2D3436' },
+      'deer': { emoji: '🦌', color: '#D35400' },
+
+      // Food
+      'apple': { emoji: '🍎', color: '#FF6B6B' },
+      'banana': { emoji: '🍌', color: '#FFEAA7' },
+      'cherry': { emoji: '🍒', color: '#D63031' },
+      'grape': { emoji: '🍇', color: '#A29BFE' },
+      'grapes': { emoji: '🍇', color: '#A29BFE' },
+      'watermelon': { emoji: '🍉', color: '#FF7675' },
+      'strawberry': { emoji: '🍓', color: '#FF6B6B' },
+      'peach': { emoji: '🍑', color: '#FAB1A0' },
+      'orange': { emoji: '🍊', color: '#FF9F43' },
+      'lemon': { emoji: '🍋', color: '#FFEAA7' },
+      'pineapple': { emoji: '🍍', color: '#FDCB6E' },
+      'carrot': { emoji: '🥕', color: '#E67E22' },
+      'corn': { emoji: '🌽', color: '#FFEAA7' },
+      'broccoli': { emoji: '�', color: '#00B894' },
+      'mushroom': { emoji: '🍄', color: '#FF7675' },
+      'hamburger': { emoji: '🍔', color: '#FDCB6E' },
+      'burger': { emoji: '🍔', color: '#FDCB6E' },
+      'pizza': { emoji: '🍕', color: '#FF7675' },
+      'fries': { emoji: '🍟', color: '#FFEAA7' },
+      'hotdog': { emoji: '🌭', color: '#E17055' },
+      'sandwich': { emoji: '🥪', color: '#FDCB6E' },
+      'egg': { emoji: '🥚', color: '#FAB1A0' },
+      'bread': { emoji: '🍞', color: '#FDCB6E' },
+      'cookie': { emoji: '🍪', color: '#D35400' },
+      'cake': { emoji: '🍰', color: '#FF7675' },
+      'cupcake': { emoji: '🧁', color: '#74B9FF' },
+      'chocolate': { emoji: '🍫', color: '#2D3436' },
+      'candy': { emoji: '🍬', color: '#FD79A8' },
+      'lollipop': { emoji: '🍭', color: '#E84393' },
+      'honey': { emoji: '🍯', color: '#FDCB6E' },
+      'milk': { emoji: '�', color: '#74B9FF' },
+      'ice cream': { emoji: '🍦', color: '#FF7675' },
+      'donut': { emoji: '🍩', color: '#E84393' },
+      'popcorn': { emoji: '🍿', color: '#FFEAA7' },
+
+      // Nature & Weather
+      'tree': { emoji: '🌳', color: '#00B894' },
+      'palm tree': { emoji: '🌴', color: '#00B894' },
+      'cactus': { emoji: '🌵', color: '#27AE60' },
+      'flower': { emoji: '🌸', color: '#FD79A8' },
+      'rose': { emoji: '🌹', color: '#FF6B6B' },
+      'sunflower': { emoji: '🌻', color: '#FDCB6E' },
+      'tulip': { emoji: '🌷', color: '#E84393' },
+      'plant': { emoji: '🌿', color: '#00B894' },
+      'leaf': { emoji: '🍃', color: '#00B894' },
+      'sun': { emoji: '☀️', color: '#FDCB6E' },
+      'star': { emoji: '⭐', color: '#FFEAA7' },
+      'moon': { emoji: '�', color: '#FFEAA7' },
+      'cloud': { emoji: '☁️', color: '#74B9FF' },
+      'rain': { emoji: '🌧️', color: '#0984E3' },
+      'snow': { emoji: '❄️', color: '#74B9FF' },
+      'rainbow': { emoji: '🌈', color: '#A29BFE' },
+      'sparkle': { emoji: '✨', color: '#FFEAA7' },
+      'sparkles': { emoji: '✨', color: '#FFEAA7' },
+      'mountain': { emoji: '⛰️', color: '#6C5CE7' },
+      'mountains': { emoji: '🏔️', color: '#74B9FF' },
+      'fire': { emoji: '🔥', color: '#FF7675' },
+      'water': { emoji: '💧', color: '#0984E3' },
+      'ocean': { emoji: '🌊', color: '#0984E3' },
+
+      // Vehicles
+      'car': { emoji: '🚗', color: '#FF7675' },
+      'red car': { emoji: '🚗', color: '#FF7675' },
+      'blue car': { emoji: '🚙', color: '#74B9FF' },
+      'taxi': { emoji: '🚕', color: '#FDCB6E' },
+      'bus': { emoji: '🚌', color: '#FDCB6E' },
+      'school bus': { emoji: '🚌', color: '#FDCB6E' },
+      'truck': { emoji: '🚚', color: '#636E72' },
+      'police': { emoji: '🚓', color: '#74B9FF' },
+      'police car': { emoji: '�', color: '#74B9FF' },
+      'ambulance': { emoji: '🚑', color: '#FF7675' },
+      'fire truck': { emoji: '🚒', color: '#FF7675' },
+      'bike': { emoji: '🚲', color: '#00B894' },
+      'scooter': { emoji: '🛴', color: '#E84393' },
+      'motorcycle': { emoji: '🏍️', color: '#E17055' },
+      'train': { emoji: '🚂', color: '#2D3436' },
+      'plane': { emoji: '✈️', color: '#74B9FF' },
+      'airplane': { emoji: '✈️', color: '#74B9FF' },
+      'rocket': { emoji: '🚀', color: '#FF7675' },
+      'boat': { emoji: '⛵', color: '#0984E3' },
+      'ship': { emoji: '🚢', color: '#74B9FF' },
+      'helicopter': { emoji: '🚁', color: '#FD79A8' },
+      'tractor': { emoji: '�', color: '#00B894' },
+
+      // Objects & Fun
+      'ball': { emoji: '⚽', color: '#2D3436' },
+      'soccer': { emoji: '⚽', color: '#2D3436' },
+      'basketball': { emoji: '🏀', color: '#E67E22' },
+      'football': { emoji: '🏈', color: '#D35400' },
+      'tennis': { emoji: '🎾', color: '#BADA55' },
+      'balloon': { emoji: '🎈', color: '#FF7675' },
+      'party': { emoji: '🎉', color: '#FDCB6E' },
+      'present': { emoji: '🎁', color: '#FF7675' },
+      'gift': { emoji: '🎁', color: '#FF7675' },
+      'crown': { emoji: '👑', color: '#FDCB6E' },
+      'gem': { emoji: '💎', color: '#74B9FF' },
+      'diamond': { emoji: '💎', color: '#74B9FF' },
+      'ring': { emoji: '💍', color: '#74B9FF' },
+      'heart': { emoji: '❤️', color: '#FF7675' },
+      'love': { emoji: '❤️', color: '#FF7675' },
+      'book': { emoji: '📚', color: '#E17055' },
+      'pencil': { emoji: '✏️', color: '#FDCB6E' },
+      'crayon': { emoji: '🖍️', color: '#E84393' },
+      'robot': { emoji: '�', color: '#636E72' },
+      'ghost': { emoji: '👻', color: '#B2BEC3' },
+      'alien': { emoji: '👽', color: '#00B894' },
+      'skull': { emoji: '💀', color: '#2D3436' },
+      'poop': { emoji: '💩', color: '#D35400' }
+    };
+
+    // Consistent letter to sound mapping (musical notes)
+    const letterSounds = {
+      'A': 261.63, // C4
+      'B': 293.66, // D4
+      'C': 329.63, // E4
+      'D': 349.23, // F4
+      'E': 392.00, // G4
+      'F': 440.00, // A4
+      'G': 493.88, // B4
+      'H': 523.25, // C5
+      'I': 587.33, // D5
+      'J': 659.25, // E5
+      'K': 698.46, // F5
+      'L': 783.99, // G5
+      'M': 880.00, // A5
+      'N': 987.77, // B5
+      'O': 1046.50, // C6
+      'P': 293.66, // D4
+      'Q': 329.63, // E4
+      'R': 349.23, // F4
+      'S': 392.00, // G4
+      'T': 440.00, // A4
+      'U': 493.88, // B4
+      'V': 523.25, // C5
+      'W': 587.33, // D5
+      'X': 659.25, // E5
+      'Y': 698.46, // F5
+      'Z': 783.99  // G5
+    };
+
+    const rainbowColors = [
+      '#FF6B6B', '#FF9F43', '#FECA57', '#48DBAB',
+      '#5F9DF7', '#9B59B6', '#FF6BB5', '#A29BFE',
+      '#FD79A8', '#00CEC9', '#74B9FF', '#FDCB6E'
+    ];
+
+    const mysteryEmojis = ['👻', '👾', '🤖', '👽', '🎃', '💀', '👹', '🛸'];
+    const mysteryMessages = [
+      'A mystery friend!',
+      'Who could this be?',
+      'A new friend appeared!',
+      'Someone magical!',
+      'A surprise visitor!'
+    ];
+
+    const danceClasses = ['dance-1', 'dance-2', 'dance-3', 'dance-4', 'dance-5'];
+    const emojiVoiceArchetypeMap = {
+      '🤖': 'robot',
+      '👾': 'robot',
+      '🛸': 'robot',
+      '🐬': 'dolphin',
+      '🐳': 'dolphin',
+      '🦈': 'dolphin',
+      '🐋': 'dolphin',
+      '🐥': 'bird',
+      '🐣': 'bird',
+      '🐦': 'bird',
+      '🦅': 'bird',
+      '🦆': 'bird',
+      '🦢': 'bird',
+      '🦜': 'bird',
+      '🦉': 'bird',
+      '🦁': 'mighty',
+      '🐯': 'mighty',
+      '🐻': 'mighty',
+      '🦖': 'mighty',
+      '🐉': 'mighty',
+      '🦄': 'magical',
+      '👻': 'spooky',
+      '💀': 'spooky',
+      '🎃': 'spooky',
+      '👹': 'spooky'
+    };
+    const voiceArchetypeSettings = {
+      cute: {
+        hints: ['female', 'girl', 'child', 'kid', 'samantha', 'ava', 'aria', 'emma', 'jenny', 'zira'],
+        rate: [1.02, 1.2],
+        pitch: [1.45, 1.9],
+        volume: [0.3, 0.38]
+      },
+      robot: {
+        hints: ['google', 'david', 'mark', 'alex', 'english'],
+        rate: [0.86, 1.02],
+        pitch: [0.75, 1.05],
+        volume: [0.28, 0.36]
+      },
+      dolphin: {
+        hints: ['female', 'girl', 'child', 'aria', 'ava', 'samantha', 'emma', 'zira'],
+        rate: [1.16, 1.32],
+        pitch: [1.82, 2],
+        volume: [0.26, 0.34]
+      },
+      bird: {
+        hints: ['female', 'girl', 'child', 'jenny', 'ava', 'aria', 'emma'],
+        rate: [1.12, 1.3],
+        pitch: [1.72, 2],
+        volume: [0.28, 0.36]
+      },
+      mighty: {
+        hints: ['david', 'mark', 'alex', 'male', 'english'],
+        rate: [0.9, 1.08],
+        pitch: [0.95, 1.25],
+        volume: [0.32, 0.42]
+      },
+      magical: {
+        hints: ['female', 'girl', 'aria', 'ava', 'samantha', 'victoria', 'zira'],
+        rate: [1.08, 1.24],
+        pitch: [1.56, 1.92],
+        volume: [0.31, 0.4]
+      },
+      spooky: {
+        hints: ['david', 'mark', 'alex', 'female', 'english'],
+        rate: [0.82, 0.98],
+        pitch: [0.82, 1.1],
+        volume: [0.3, 0.38]
+      }
+    };
+    const guestQuestionAnswerPairs = [
+      { question: 'How are you?', answers: ['I feel wonderful today!', 'I am doing great!'] },
+      { question: "How's your day?", answers: ['My day is wonderful!', 'It is super fun!'] },
+      { question: 'Do you want to play together?', answers: ["Yes, let's play together!", 'Yay, lets play!'] }
+    ];
+    const guestLeadStatements = [
+      'Hello!',
+      'Nice to meet you!',
+      'What a wonderful day!',
+      'I feel wonderful today!'
+    ];
+    const guestReplyStatements = [
+      'Hello!',
+      'Nice to meet you too!',
+      'What a wonderful day!',
+      'I feel wonderful today!'
+    ];
+
+    let currentWord = '';
+    let isProcessingKey = false;
+    let guestAnimationFrame = null;
+    let guestLastFrameTime = 0;
+    let guestSpeechBusy = false;
+    let guestIdCounter = 0;
+    let guestVoicePool = [];
+
+    const partyGuestsState = [];
+    const guestSpeechQueue = [];
+    const guestMeetCounts = new Map();
+    const guestPairTalkCooldown = new Map();
+    const guestVoiceProfiles = new Map();
+    const archetypeVoiceAssignments = new Map();
+    const MAX_PARTY_GUESTS = 30;
+    const GUEST_SPEED_MULTIPLIER = 1.2;
+    const TALKING_SCALE = 1.5;
+    const TALKING_DURATION_MS = 2100;
+
+    const typingArea = document.getElementById('typingArea');
+    const celebration = document.getElementById('celebration');
+    const celebrationEmoji = document.getElementById('celebrationEmoji');
+    const celebrationName = document.getElementById('celebrationName');
+    const celebrationMessage = document.getElementById('celebrationMessage');
+    const partyGuests = document.getElementById('partyGuests');
+    const hiddenInput = document.getElementById('hiddenInput');
+    const micBtn = document.getElementById('micBtn');
+    const bigHint = document.getElementById('bigHint');
+    let targetWord = '';
+
+    if ('speechSynthesis' in window) {
+      refreshGuestVoice();
+      window.speechSynthesis.onvoiceschanged = refreshGuestVoice;
+    }
+
+    // Audio context singleton
+    let audioContext = null;
+    function getAudioContext() {
+      if (!audioContext) {
+        audioContext = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      return audioContext;
+    }
+
+    // Create starry background
+    function createStars() {
+      const starsContainer = document.getElementById('stars');
+      for (let i = 0; i < 100; i++) {
+        const star = document.createElement('div');
+        star.className = 'star';
+        star.style.left = Math.random() * 100 + '%';
+        star.style.top = Math.random() * 100 + '%';
+        star.style.animationDelay = Math.random() * 2 + 's';
+        star.style.width = (Math.random() * 3 + 2) + 'px';
+        star.style.height = star.style.width;
+        starsContainer.appendChild(star);
+      }
+    }
+
+    // Play a sound with consistent letter mapping
+    function playLetterSound(letter) {
+      try {
+        const ctx = getAudioContext();
+        const oscillator = ctx.createOscillator();
+        const gainNode = ctx.createGain();
+
+        oscillator.connect(gainNode);
+        gainNode.connect(ctx.destination);
+
+        const frequency = letterSounds[letter.toUpperCase()] || 440;
+        oscillator.frequency.value = frequency;
+        oscillator.type = 'sine';
+
+        const duration = 0.15;
+        gainNode.gain.setValueAtTime(0.3, ctx.currentTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + duration);
+
+        oscillator.start(ctx.currentTime);
+        oscillator.stop(ctx.currentTime + duration);
+      } catch (e) {
+        // Audio not supported, continue silently
+      }
+    }
+
+    // Play delete sound
+    function playDeleteSound() {
+      try {
+        const ctx = getAudioContext();
+        const oscillator = ctx.createOscillator();
+        const gainNode = ctx.createGain();
+
+        oscillator.connect(gainNode);
+        gainNode.connect(ctx.destination);
+
+        oscillator.frequency.value = 200;
+        oscillator.type = 'sine';
+
+        gainNode.gain.setValueAtTime(0.2, ctx.currentTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.1);
+
+        oscillator.start(ctx.currentTime);
+        oscillator.stop(ctx.currentTime + 0.1);
+      } catch (e) { }
+    }
+
+    // Play wrong letter sound (funny bonk)
+    function playWrongSound() {
+      try {
+        const ctx = getAudioContext();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        // Wobbly low sound
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(150, ctx.currentTime);
+        osc.frequency.linearRampToValueAtTime(80, ctx.currentTime + 0.3);
+
+        gain.gain.setValueAtTime(0.3, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.3);
+
+        osc.start(ctx.currentTime);
+        osc.stop(ctx.currentTime + 0.3);
+      } catch (e) { }
+    }
+
+    // Play celebration sound
+    function playCelebrationSound() {
+      const notes = [523, 659, 784, 1047]; // C5, E5, G5, C6
+      notes.forEach((freq, i) => {
+        setTimeout(() => {
+          try {
+            const ctx = getAudioContext();
+            const oscillator = ctx.createOscillator();
+            const gainNode = ctx.createGain();
+
+            oscillator.connect(gainNode);
+            gainNode.connect(ctx.destination);
+
+            oscillator.frequency.value = freq;
+            oscillator.type = 'sine';
+
+            gainNode.gain.setValueAtTime(0.3, ctx.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.3);
+
+            oscillator.start(ctx.currentTime);
+            oscillator.stop(ctx.currentTime + 0.3);
+          } catch (e) { }
+        }, i * 100);
+      });
+    }
+
+    // Add a letter to the display
+    function addLetter(letter) {
+      const cursor = typingArea.querySelector('.cursor');
+      const letterEl = document.createElement('span');
+      letterEl.className = 'letter';
+      letterEl.textContent = letter;
+
+      // Assign rainbow color based on position
+      const colorIndex = currentWord.length % rainbowColors.length;
+      letterEl.style.color = rainbowColors[colorIndex];
+
+      typingArea.insertBefore(letterEl, cursor);
+      currentWord += letter;
+
+      // Play the letter's specific sound
+      playLetterSound(letter);
+    }
+
+    // Remove last letter
+    function removeLetter() {
+      const letters = typingArea.querySelectorAll('.letter');
+      if (letters.length > 0) {
+        const lastLetter = letters[letters.length - 1];
+        lastLetter.classList.add('removing');
+        playDeleteSound();
+        setTimeout(() => {
+          lastLetter.remove();
+        }, 300);
+        currentWord = currentWord.slice(0, -1);
+      }
+    }
+
+    // Create confetti
+    function createConfetti() {
+      const colors = rainbowColors;
+      for (let i = 0; i < 50; i++) {
+        setTimeout(() => {
+          const confetti = document.createElement('div');
+          confetti.className = 'confetti';
+          confetti.style.left = Math.random() * 100 + '%';
+          confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+          confetti.style.animationDuration = (Math.random() * 2 + 2) + 's';
+          confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+          confetti.style.width = (Math.random() * 10 + 10) + 'px';
+          confetti.style.height = confetti.style.width;
+          document.body.appendChild(confetti);
+
+          setTimeout(() => confetti.remove(), 4000);
+        }, i * 30);
+      }
+    }
+
+    // Create fireworks
+    function createFireworks() {
+      for (let i = 0; i < 5; i++) {
+        setTimeout(() => {
+          const firework = document.createElement('div');
+          firework.className = 'firework';
+          firework.style.left = (20 + Math.random() * 60) + '%';
+          firework.style.top = (20 + Math.random() * 40) + '%';
+          firework.style.backgroundColor = rainbowColors[Math.floor(Math.random() * rainbowColors.length)];
+          document.body.appendChild(firework);
+
+          setTimeout(() => firework.remove(), 1000);
+        }, i * 200);
+      }
+    }
+
+    function randomBetween(min, max) {
+      return min + Math.random() * (max - min);
+    }
+
+    function clamp(value, min, max) {
+      return Math.min(max, Math.max(min, value));
+    }
+
+    function pickRandom(items) {
+      return items[Math.floor(Math.random() * items.length)];
+    }
+
+    function getGuestRadius() {
+      if (window.innerWidth < 640) return 34;
+      if (window.innerWidth < 1024) return 42;
+      return 52;
+    }
+
+    function getGuestBounds(radius) {
+      const padding = 14;
+      return {
+        minX: padding + radius,
+        maxX: window.innerWidth - padding - radius,
+        minY: padding + radius,
+        maxY: window.innerHeight - padding - radius
+      };
+    }
+
+    function getTypingNoGoRect() {
+      const rect = typingArea.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return null;
+
+      const margin = window.innerWidth < 700 ? 30 : 50;
+      return {
+        left: rect.left - margin,
+        right: rect.right + margin,
+        top: rect.top - margin,
+        bottom: rect.bottom + margin
+      };
+    }
+
+    function isPointInRect(x, y, rect) {
+      return rect && x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom;
+    }
+
+    function chooseGuestVelocity(guest, speedBoost = 1) {
+      const angle = Math.random() * Math.PI * 2;
+      const speed = randomBetween(28, 62) * speedBoost * GUEST_SPEED_MULTIPLIER;
+      guest.vx = Math.cos(angle) * speed;
+      guest.vy = Math.sin(angle) * speed;
+      guest.nextTurnAt = performance.now() + randomBetween(1700, 4200);
+    }
+
+    function limitGuestSpeed(guest) {
+      const maxSpeed = 88 * GUEST_SPEED_MULTIPLIER;
+      const speed = Math.hypot(guest.vx, guest.vy);
+      if (speed > maxSpeed) {
+        const scale = maxSpeed / speed;
+        guest.vx *= scale;
+        guest.vy *= scale;
+      }
+    }
+
+    function getGuestPairKey(aId, bId) {
+      return aId < bId ? `${aId}:${bId}` : `${bId}:${aId}`;
+    }
+
+    function getRandomGuestPosition(radius) {
+      const bounds = getGuestBounds(radius);
+      const noGo = getTypingNoGoRect();
+
+      for (let attempt = 0; attempt < 60; attempt++) {
+        const x = randomBetween(bounds.minX, bounds.maxX);
+        const y = randomBetween(bounds.minY, bounds.maxY);
+
+        if (isPointInRect(x, y, noGo)) continue;
+
+        let overlaps = false;
+        for (const existingGuest of partyGuestsState) {
+          const minDistance = existingGuest.radius + radius + 12;
+          if (Math.hypot(existingGuest.x - x, existingGuest.y - y) < minDistance) {
+            overlaps = true;
+            break;
+          }
+        }
+
+        if (!overlaps) return { x, y };
+      }
+
+      return {
+        x: randomBetween(bounds.minX, bounds.maxX),
+        y: randomBetween(bounds.minY, bounds.maxY)
+      };
+    }
+
+    function renderGuestPosition(guest, timestamp = performance.now()) {
+      const talkScale = timestamp < (guest.talkingUntil || 0) ? TALKING_SCALE : 1;
+      guest.element.style.transform = `translate(${guest.x - guest.radius}px, ${guest.y - guest.radius}px) scale(${talkScale})`;
+    }
+
+    function refreshGuestVoice() {
+      if (!('speechSynthesis' in window)) return;
+      const voices = window.speechSynthesis.getVoices() || [];
+      if (!voices.length) return;
+
+      const femaleHints = ['female', 'girl', 'zira', 'samantha', 'ava', 'aria', 'jenny', 'emma', 'lisa', 'karen', 'victoria', 'moira', 'siri'];
+      const childHints = ['child', 'kid', 'junior', 'young'];
+      const maleHints = ['male', 'man', 'david', 'mark', 'alex', 'brian', 'daniel', 'george', 'james', 'paul'];
+
+      const englishVoices = voices.filter(v => /en[-_]/i.test(v.lang) || /english/i.test(v.name));
+      const pool = englishVoices.length > 0 ? englishVoices : voices;
+
+      const scored = pool.map(voice => {
+        const id = `${voice.name} ${voice.lang}`.toLowerCase();
+        let score = 0;
+        if (/^en-us/i.test(voice.lang)) score += 3;
+        if (voice.default) score += 2;
+        if (childHints.some(h => id.includes(h))) score += 8;
+        if (femaleHints.some(h => id.includes(h))) score += 5;
+        if (maleHints.some(h => id.includes(h))) score -= 5;
+        return { voice, score };
+      }).sort((a, b) => b.score - a.score);
+
+      guestVoicePool = scored.map(entry => entry.voice);
+      guestVoiceProfiles.clear();
+      archetypeVoiceAssignments.clear();
+    }
+
+    function getVoiceSignature(voice) {
+      if (!voice) return '';
+      return `${voice.name}__${voice.lang}`;
+    }
+
+    function getVoiceArchetypeForEmoji(emoji) {
+      return emojiVoiceArchetypeMap[emoji] || 'cute';
+    }
+
+    function scoreVoiceForHints(voice, hints) {
+      const id = `${voice.name} ${voice.lang}`.toLowerCase();
+      let score = 0;
+      if (/^en-us/i.test(voice.lang)) score += 1;
+      if (voice.default) score += 1;
+      for (const hint of hints) {
+        if (id.includes(hint)) score += 3;
+      }
+      return score;
+    }
+
+    function getVoiceForArchetype(archetype) {
+      if (archetypeVoiceAssignments.has(archetype)) {
+        return archetypeVoiceAssignments.get(archetype);
+      }
+
+      if (guestVoicePool.length === 0) {
+        archetypeVoiceAssignments.set(archetype, null);
+        return null;
+      }
+
+      const settings = voiceArchetypeSettings[archetype] || voiceArchetypeSettings.cute;
+      const usedSignatures = new Set(
+        Array.from(archetypeVoiceAssignments.values())
+          .filter(Boolean)
+          .map(getVoiceSignature)
+      );
+
+      const scored = guestVoicePool
+        .map(voice => ({ voice, score: scoreVoiceForHints(voice, settings.hints) }))
+        .sort((a, b) => b.score - a.score);
+
+      const unusedBest = scored.find(entry => !usedSignatures.has(getVoiceSignature(entry.voice)));
+      const selected = (unusedBest || scored[0]).voice;
+      archetypeVoiceAssignments.set(archetype, selected);
+      return selected;
+    }
+
+    function getGuestVoiceProfile(speaker) {
+      const voiceKey = speaker && speaker.emoji
+        ? `emoji:${speaker.emoji}`
+        : `id:${speaker && speaker.id ? speaker.id : 1}`;
+      const existing = guestVoiceProfiles.get(voiceKey);
+      if (existing) return existing;
+
+      const archetype = getVoiceArchetypeForEmoji(speaker && speaker.emoji ? speaker.emoji : '');
+      const settings = voiceArchetypeSettings[archetype] || voiceArchetypeSettings.cute;
+      const voice = getVoiceForArchetype(archetype);
+      const profile = {
+        voice,
+        archetype,
+        rateBase: randomBetween(settings.rate[0], settings.rate[1]),
+        pitchBase: randomBetween(settings.pitch[0], settings.pitch[1]),
+        volumeBase: randomBetween(settings.volume[0], settings.volume[1])
+      };
+      guestVoiceProfiles.set(voiceKey, profile);
+      return profile;
+    }
+
+    function pumpGuestSpeechQueue() {
+      if (!('speechSynthesis' in window)) return;
+      if (guestSpeechBusy || guestSpeechQueue.length === 0) return;
+
+      guestSpeechBusy = true;
+      const { line, speakerId, speakerEmoji } = guestSpeechQueue.shift();
+      const utterance = new SpeechSynthesisUtterance(line);
+      const profile = getGuestVoiceProfile({
+        id: speakerId || 1,
+        emoji: speakerEmoji || ''
+      });
+      if (profile.voice) {
+        utterance.voice = profile.voice;
+        utterance.lang = profile.voice.lang;
+      } else {
+        utterance.lang = 'en-US';
+      }
+      utterance.rate = clamp(profile.rateBase + randomBetween(-0.03, 0.04), 0.92, 1.3);
+      utterance.pitch = clamp(profile.pitchBase + randomBetween(-0.08, 0.09), 1.25, 2);
+      utterance.volume = clamp(profile.volumeBase + randomBetween(-0.02, 0.02), 0.26, 0.44);
+      utterance.onend = () => {
+        guestSpeechBusy = false;
+        setTimeout(pumpGuestSpeechQueue, randomBetween(140, 520));
+      };
+      utterance.onerror = () => {
+        guestSpeechBusy = false;
+        setTimeout(pumpGuestSpeechQueue, 260);
+      };
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function speakGuestLine(speaker, line) {
+      if (!('speechSynthesis' in window) || !line) return;
+      if (!speaker || typeof speaker.id !== 'number') return;
+
+      if (guestSpeechQueue.length > 10) {
+        guestSpeechQueue.splice(0, guestSpeechQueue.length - 10);
+      }
+
+      guestSpeechQueue.push({
+        speakerId: speaker.id,
+        speakerEmoji: speaker.emoji || '',
+        line
+      });
+      pumpGuestSpeechQueue();
+    }
+
+    function showGuestBubble(guest, line) {
+      guest.bubbleEl.textContent = line;
+      guest.bubbleEl.classList.add('active');
+      guest.talkingUntil = performance.now() + TALKING_DURATION_MS;
+      clearTimeout(guest.bubbleTimeout);
+      guest.bubbleTimeout = setTimeout(() => {
+        guest.bubbleEl.classList.remove('active');
+      }, TALKING_DURATION_MS);
+      guest.lastSpokeAt = performance.now();
+    }
+
+    function buildCollisionConversation(meetCount) {
+      const prefersQuestion = Math.random() < 0.65;
+      if (prefersQuestion) {
+        const pair = pickRandom(guestQuestionAnswerPairs);
+        return {
+          leadLine: pair.question,
+          replyLine: pickRandom(pair.answers)
+        };
+      }
+
+      const leadLine = (meetCount > 1 && Math.random() < 0.7)
+        ? 'Nice to meet you again!'
+        : pickRandom(guestLeadStatements);
+      const replyLine = leadLine === 'Nice to meet you again!'
+        ? 'Nice to meet you again too!'
+        : pickRandom(guestReplyStatements);
+      return { leadLine, replyLine };
+    }
+
+    function runGuestConversation(guestA, guestB, pairKey, timestamp) {
+      const meetCount = (guestMeetCounts.get(pairKey) || 0) + 1;
+      guestMeetCounts.set(pairKey, meetCount);
+
+      const { leadLine, replyLine } = buildCollisionConversation(meetCount);
+
+      showGuestBubble(guestA, leadLine);
+      showGuestBubble(guestB, replyLine);
+      speakGuestLine(guestA, leadLine);
+      setTimeout(() => speakGuestLine(guestB, replyLine), 230);
+
+      guestPairTalkCooldown.set(pairKey, timestamp);
+    }
+
+    function updateGuestRoaming(timestamp) {
+      if (partyGuestsState.length === 0) {
+        guestAnimationFrame = null;
+        guestLastFrameTime = 0;
+        return;
+      }
+
+      if (!guestLastFrameTime) guestLastFrameTime = timestamp;
+      const dt = Math.min(0.05, (timestamp - guestLastFrameTime) / 1000);
+      guestLastFrameTime = timestamp;
+      const noGo = getTypingNoGoRect();
+
+      for (const guest of partyGuestsState) {
+        const bounds = getGuestBounds(guest.radius);
+        if (timestamp >= guest.nextTurnAt) {
+          chooseGuestVelocity(guest);
+        }
+
+        guest.x += guest.vx * dt;
+        guest.y += guest.vy * dt;
+
+        if (guest.x <= bounds.minX || guest.x >= bounds.maxX) {
+          guest.x = clamp(guest.x, bounds.minX, bounds.maxX);
+          guest.vx *= -1;
+        }
+        if (guest.y <= bounds.minY || guest.y >= bounds.maxY) {
+          guest.y = clamp(guest.y, bounds.minY, bounds.maxY);
+          guest.vy *= -1;
+        }
+
+        if (isPointInRect(guest.x, guest.y, noGo)) {
+          const centerX = (noGo.left + noGo.right) * 0.5;
+          const centerY = (noGo.top + noGo.bottom) * 0.5;
+          const dx = guest.x - centerX;
+          const dy = guest.y - centerY;
+          const distance = Math.hypot(dx, dy) || 1;
+          const speed = Math.max(40 * GUEST_SPEED_MULTIPLIER, Math.hypot(guest.vx, guest.vy));
+          guest.vx = (dx / distance) * speed;
+          guest.vy = (dy / distance) * speed;
+          guest.x += guest.vx * dt * 1.8;
+          guest.y += guest.vy * dt * 1.8;
+          guest.nextTurnAt = timestamp + randomBetween(1100, 2300);
+        }
+
+        limitGuestSpeed(guest);
+      }
+
+      for (let i = 0; i < partyGuestsState.length; i++) {
+        for (let j = i + 1; j < partyGuestsState.length; j++) {
+          const guestA = partyGuestsState[i];
+          const guestB = partyGuestsState[j];
+          const dx = guestB.x - guestA.x;
+          const dy = guestB.y - guestA.y;
+          const distance = Math.hypot(dx, dy) || 0.0001;
+          const minDistance = guestA.radius + guestB.radius - 8;
+
+          if (distance < minDistance) {
+            const nx = dx / distance;
+            const ny = dy / distance;
+            const overlap = minDistance - distance;
+            guestA.x -= nx * overlap * 0.5;
+            guestA.y -= ny * overlap * 0.5;
+            guestB.x += nx * overlap * 0.5;
+            guestB.y += ny * overlap * 0.5;
+
+            const relativeVelocityX = guestB.vx - guestA.vx;
+            const relativeVelocityY = guestB.vy - guestA.vy;
+            const normalVelocity = relativeVelocityX * nx + relativeVelocityY * ny;
+            if (normalVelocity < 0) {
+              const bounce = -normalVelocity * 0.9;
+              guestA.vx -= bounce * nx;
+              guestA.vy -= bounce * ny;
+              guestB.vx += bounce * nx;
+              guestB.vy += bounce * ny;
+            }
+
+            const pairKey = getGuestPairKey(guestA.id, guestB.id);
+            const lastChatAt = guestPairTalkCooldown.get(pairKey) || 0;
+            if (timestamp - lastChatAt > 2400) {
+              runGuestConversation(guestA, guestB, pairKey, timestamp);
+            }
+          }
+        }
+      }
+
+      for (const guest of partyGuestsState) {
+        renderGuestPosition(guest, timestamp);
+      }
+
+      guestAnimationFrame = requestAnimationFrame(updateGuestRoaming);
+    }
+
+    function ensureGuestAnimation() {
+      if (guestAnimationFrame) return;
+      guestLastFrameTime = 0;
+      guestAnimationFrame = requestAnimationFrame(updateGuestRoaming);
+    }
+
+    function repositionGuestsAfterResize() {
+      for (const guest of partyGuestsState) {
+        guest.radius = getGuestRadius();
+        const bounds = getGuestBounds(guest.radius);
+        guest.x = clamp(guest.x, bounds.minX, bounds.maxX);
+        guest.y = clamp(guest.y, bounds.minY, bounds.maxY);
+        renderGuestPosition(guest);
+      }
+    }
+
+    // Add a roaming guest with name label, bubble, and dance animation
+    function addGuestToParty(name, emoji) {
+      const container = document.createElement('div');
+      container.className = 'guest-container';
+
+      const bubble = document.createElement('span');
+      bubble.className = 'guest-bubble';
+
+      const guest = document.createElement('span');
+      guest.className = 'guest ' + danceClasses[Math.floor(Math.random() * danceClasses.length)];
+      guest.textContent = emoji;
+      guest.style.animationDelay = Math.random() * 0.5 + 's';
+
+      const nameLabel = document.createElement('span');
+      nameLabel.className = 'guest-name';
+      nameLabel.textContent = name;
+
+      container.appendChild(bubble);
+      container.appendChild(guest);
+      container.appendChild(nameLabel);
+      partyGuests.appendChild(container);
+
+      const radius = getGuestRadius();
+      const startPosition = getRandomGuestPosition(radius);
+      const guestState = {
+        id: ++guestIdCounter,
+        name,
+        emoji,
+        radius,
+        x: startPosition.x,
+        y: startPosition.y,
+        vx: 0,
+        vy: 0,
+        nextTurnAt: 0,
+        lastSpokeAt: 0,
+        talkingUntil: 0,
+        bubbleTimeout: null,
+        element: container,
+        bubbleEl: bubble
+      };
+
+      getGuestVoiceProfile(guestState);
+      chooseGuestVelocity(guestState);
+      renderGuestPosition(guestState);
+      partyGuestsState.push(guestState);
+
+      if (partyGuestsState.length > MAX_PARTY_GUESTS) {
+        const removedGuest = partyGuestsState.shift();
+        if (removedGuest) {
+          clearTimeout(removedGuest.bubbleTimeout);
+          removedGuest.element.remove();
+        }
+      }
+
+      ensureGuestAnimation();
+    }
+
+    // Voice to read the word with 1 second delay
+    function speakWord(word) {
+      setTimeout(() => {
+        if ('speechSynthesis' in window) {
+          // Let entered word have priority over guest chatter
+          guestSpeechBusy = false;
+          window.speechSynthesis.cancel();
+          const utterance = new SpeechSynthesisUtterance(word);
+          utterance.rate = 0.9;
+          utterance.pitch = 1.1;
+          utterance.onend = () => setTimeout(pumpGuestSpeechQueue, 300);
+          utterance.onerror = () => setTimeout(pumpGuestSpeechQueue, 300);
+          window.speechSynthesis.speak(utterance);
+        }
+      }, 1000);
+    }
+
+    // Show celebration
+    function showCelebration(name) {
+      const lowerName = name.toLowerCase().trim();
+      const friend = friends[lowerName];
+
+      if (friend) {
+        // Known friend!
+        celebrationEmoji.textContent = friend.emoji;
+        celebrationEmoji.className = 'celebration-emoji';
+        celebrationName.textContent = name;
+        celebrationMessage.textContent = 'Joined the party! 🎉';
+        addGuestToParty(name, friend.emoji);
+      } else {
+        // Mystery guest!
+        const mysteryEmoji = mysteryEmojis[Math.floor(Math.random() * mysteryEmojis.length)];
+        celebrationEmoji.textContent = mysteryEmoji;
+        celebrationEmoji.className = 'celebration-emoji mystery-emoji';
+        celebrationName.textContent = name;
+        celebrationMessage.textContent = mysteryMessages[Math.floor(Math.random() * mysteryMessages.length)];
+        addGuestToParty(name, mysteryEmoji);
+      }
+
+      celebration.classList.add('active');
+      createConfetti();
+      createFireworks();
+      playCelebrationSound();
+
+      // Auto-hide after 3 seconds
+      setTimeout(() => {
+        celebration.classList.remove('active');
+      }, 3000);
+    }
+
+    // Submit word
+    function submitWord() {
+      if (currentWord.length > 0) {
+        showCelebration(currentWord);
+        speakWord(currentWord);
+
+        // Clear after celebration starts
+        setTimeout(() => {
+          const letters = typingArea.querySelectorAll('.letter');
+          letters.forEach(l => l.remove());
+          currentWord = '';
+          targetWord = '';
+          bigHint.textContent = '';
+          bigHint.classList.remove('active');
+        }, 500);
+
+        // Trigger Cat Animation
+        if (window.playCatAnimation) {
+          window.playCatAnimation('jump');
+        }
+
+      }
+    }
+
+    function isBlockedGameKey(e) {
+      const blockedSingleKeys = new Set([
+        'Escape',
+        'Tab',
+        'Control',
+        'Alt',
+        'Meta',
+        'Shift',
+        'CapsLock',
+        'NumLock',
+        'ScrollLock',
+        'Pause',
+        'Insert',
+        'PrintScreen',
+        'ContextMenu',
+      ]);
+
+      if (blockedSingleKeys.has(e.key)) return true;
+      if (/^F([1-9]|1[0-2])$/.test(e.key)) return true;
+      if (e.ctrlKey || e.altKey || e.metaKey) return true;
+      return false;
+    }
+
+    // Handle keyboard input - fixed double stroke bug
+    document.addEventListener('keydown', (e) => {
+      if (isBlockedGameKey(e)) {
+        e.preventDefault();
+        e.stopPropagation();
+        hiddenInput.focus();
+        return;
+      }
+
+      // Prevent double processing
+      if (isProcessingKey) return;
+      isProcessingKey = true;
+      setTimeout(() => { isProcessingKey = false; }, 50);
+
+      // Dismiss celebration on any key
+      if (celebration.classList.contains('active')) {
+        celebration.classList.remove('active');
+      }
+
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        submitWord();
+      } else if (e.key === 'Backspace') {
+        e.preventDefault();
+        removeLetter();
+      } else if (e.key.length === 1 && e.key.match(/[a-zA-Z0-9]/)) {
+        e.preventDefault();
+        const letter = e.key.toUpperCase();
+        if (targetWord) {
+          // Strict matching: Don't allow typing if word is complete (unless backspace/enter)
+          if (currentWord.length >= targetWord.length) {
+            playWrongSound();
+            return;
+          }
+
+          const expected = targetWord[currentWord.length];
+          if (expected && letter !== expected) {
+            playWrongSound();
+            return;
+          }
+        }
+        addLetter(letter);
+      }
+    });
+
+    // Click to focus (for mobile)
+    document.addEventListener('click', () => {
+      hiddenInput.focus();
+    });
+
+    // Handle mobile input - also fixed for double input
+    let lastInputTime = 0;
+    hiddenInput.addEventListener('input', (e) => {
+      const now = Date.now();
+      if (now - lastInputTime < 50) {
+        hiddenInput.value = '';
+        return;
+      }
+      lastInputTime = now;
+
+      const value = e.target.value;
+      if (value.length > 0) {
+        const lastChar = value[value.length - 1];
+        if (lastChar.match(/[a-zA-Z0-9]/)) {
+          const letter = lastChar.toUpperCase();
+          let allowed = true;
+          if (targetWord) {
+            if (currentWord.length >= targetWord.length) {
+              allowed = false;
+            } else {
+              const expected = targetWord[currentWord.length];
+              if (expected && letter !== expected) {
+                playWrongSound();
+                allowed = false;
+              }
+            }
+          }
+          if (allowed) addLetter(letter);
+        }
+        hiddenInput.value = '';
+      }
+    });
+
+    // Voice Recognition Setup
+    if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const recognition = new SpeechRecognition();
+
+      let isListening = false;
+      recognition.lang = 'en-US';
+      recognition.continuous = true;
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+
+      micBtn.addEventListener('click', () => {
+        if (isListening) stopListening();
+        else startListening();
+      });
+
+      function startListening() {
+        if (isListening) return;
+        try {
+          recognition.start();
+          isListening = true;
+          micBtn.classList.add('listening');
+        } catch (e) { console.error(e); }
+      }
+
+      function stopListening() {
+        isListening = false;
+        try { recognition.stop(); } catch (e) { }
+        micBtn.classList.remove('listening');
+      }
+
+      recognition.onend = () => {
+        // Only restart if explicitly listening, but avoid aggressive loops that cause popups
+        if (isListening) {
+          // Small delay to prevent rapid restart loops
+          setTimeout(() => {
+            if (isListening) {
+              try { recognition.start(); }
+              catch (e) {
+                console.log("Auto-restart failed");
+                isListening = false;
+                micBtn.classList.remove('listening');
+              }
+            }
+          }, 500);
+        } else {
+          micBtn.classList.remove('listening');
+        }
+      };
+
+      recognition.onresult = (event) => {
+        if (currentWord.length > 0) return;
+        const len = event.results.length;
+        if (len > 0) {
+          const result = event.results[len - 1];
+          if (result.isFinal) processVoiceInput(result[0].transcript);
+        }
+      };
+
+      recognition.onerror = (event) => {
+        if (event.error === 'not-allowed') stopListening();
+        console.error('Speech error', event.error);
+      };
+    } else {
+      micBtn.style.display = 'none';
+      console.log('Voice not supported');
+    }
+
+    function processVoiceInput(text) {
+      const words = text.trim().split(/[\s,.!?]+/);
+      let foundName = null;
+
+      // 1. Look for known friends
+      for (let i = words.length - 1; i >= 0; i--) {
+        const w = words[i].toLowerCase();
+        if (friends[w]) {
+          foundName = w;
+          break;
+        }
+      }
+
+      // 2. Fallback to last valid word
+      if (!foundName && words.length > 0) {
+        foundName = words[words.length - 1];
+      }
+
+      if (foundName) {
+        setTargetWord(foundName);
+      }
+    }
+
+    function setTargetWord(word) {
+      // Clear current
+      const letters = typingArea.querySelectorAll('.letter');
+      letters.forEach(l => l.remove());
+      currentWord = '';
+
+      targetWord = word.toUpperCase();
+      bigHint.textContent = targetWord;
+      bigHint.classList.add('active');
+      bigHint.style.transform = 'scale(1.2)';
+      setTimeout(() => bigHint.style.transform = '', 200);
+    }
+
+    // Create sparkle background
+    function createSparkles() {
+      const sparklesContainer = document.getElementById('sparkles');
+      for (let i = 0; i < 60; i++) {
+        const sparkle = document.createElement('div');
+        sparkle.className = 'sparkle';
+        sparkle.style.left = Math.random() * 100 + '%';
+        sparkle.style.top = Math.random() * 100 + '%';
+        sparkle.style.animationDelay = Math.random() * 3 + 's';
+        sparkle.style.width = (Math.random() * 4 + 4) + 'px';
+        sparkle.style.height = sparkle.style.width;
+        sparklesContainer.appendChild(sparkle);
+      }
+    }
+
+    // Initialize
+    createSparkles();
+
+    // Focus hint for accessibility
+    document.getElementById('instructions').addEventListener('click', () => {
+      hiddenInput.focus();
+    });
+
+    // Keep roaming guests inside viewport after resize/orientation changes
+    window.addEventListener('resize', repositionGuestsAfterResize);
+  </script>
+
+  <!-- Three.js Module -->
+  <script type="module">
+    import * as THREE from 'https://unpkg.com/three@0.128.0/build/three.module.js';
+    import { FBXLoader } from 'https://unpkg.com/three@0.128.0/examples/jsm/loaders/FBXLoader.js';
+
+    let camera, scene, renderer, mixer;
+    let model;
+    let clock = new THREE.Clock();
+    let animations = {};
+
+    init();
+    animate();
+
+    // --- ON-SCREEN DEBUGGER ---
+    function addDebugLog(msg, color = 'white') {
+      let debugBox = document.getElementById('debug-console');
+      if (!debugBox) {
+        debugBox = document.createElement('div');
+        debugBox.id = 'debug-console';
+        debugBox.style.position = 'fixed';
+        debugBox.style.top = '0';
+        debugBox.style.right = '0';
+        debugBox.style.width = '300px';
+        debugBox.style.height = '200px';
+        debugBox.style.overflowY = 'scroll';
+        debugBox.style.background = 'rgba(0,0,0,0.7)';
+        debugBox.style.color = '#fff';
+        debugBox.style.fontSize = '10px';
+        debugBox.style.zIndex = '10000';
+        debugBox.style.padding = '5px';
+        debugBox.style.pointerEvents = 'none'; // Click through
+        document.body.appendChild(debugBox);
+      }
+      const line = document.createElement('div');
+      line.style.color = color;
+      line.textContent = '>' + msg;
+      debugBox.appendChild(line);
+      debugBox.scrollTop = debugBox.scrollHeight;
+
+      // Also log to real console
+      console.log('[DEBUG]', msg);
+    }
+
+    window.onerror = function (msg, url, line) {
+      addDebugLog(`Global Error: ${msg} @ line ${line}`, 'red');
+    };
+    // --------------------------
+
+    function init() {
+      // Check for file protocol
+      if (window.location.protocol === 'file:') {
+        const warning = document.createElement('div');
+        warning.style.position = 'fixed';
+        warning.style.top = '10px';
+        warning.style.left = '10px';
+        warning.style.background = '#ff4757';
+        warning.style.color = 'white';
+        warning.style.padding = '15px';
+        warning.style.zIndex = '9999';
+        warning.style.borderRadius = '8px';
+        warning.style.boxShadow = '0 4px 12px rgba(0,0,0,0.3)';
+        warning.innerHTML = '<strong>⚠️ Warning:</strong> 3D models require a local server.<br>Please use `localhost` instead of `file://`.';
+        document.body.appendChild(warning);
+      } else {
+        // Show loading info
+        const loading = document.createElement('div');
+        loading.id = 'loading-debug';
+        loading.style.position = 'fixed';
+        loading.style.bottom = '10px';
+        loading.style.right = '10px';
+        loading.style.background = 'rgba(0,0,0,0.5)';
+        loading.style.color = 'white';
+        loading.style.padding = '5px 10px';
+        loading.textContent = 'Loading 3D Cat...';
+        document.body.appendChild(loading);
+      }
+
+      addDebugLog('Starting Init...');
+
+      const container = document.getElementById('canvas-container');
+      addDebugLog('Container found: ' + (container ? 'YES' : 'NO'));
+
+      camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 1, 2000);
+      camera.position.set(0, 100, 400); // Moved back a bit
+
+      scene = new THREE.Scene();
+      // Transparent background to let CSS background show through
+      // scene.background = new THREE.Color(0xa0a0a0);
+      // scene.fog = new THREE.Fog(0xa0a0a0, 200, 1000);
+
+      const hemiLight = new THREE.HemisphereLight(0xffffff, 0x444444);
+      hemiLight.position.set(0, 200, 0);
+      scene.add(hemiLight);
+
+      const dirLight = new THREE.DirectionalLight(0xffffff);
+      dirLight.position.set(0, 200, 100);
+      dirLight.castShadow = true;
+      scene.add(dirLight);
+
+      // Load Model
+      const loader = new FBXLoader();
+      const modelPath = './models/toon-cat-free/source/634f880cd3944117b4ddc49afe2944f2.fbx.fbx';
+      const texturePath = './models/toon-cat-free/textures/Tex_Cat_Carrot.jpg';
+
+      loader.load(modelPath, function (object) {
+        model = object;
+
+        // --- AUTO SCALE & CENTER ---
+        const box = new THREE.Box3().setFromObject(object);
+        const size = box.getSize(new THREE.Vector3());
+
+        // Log for debugging
+        console.log('Original Model Size:', size);
+
+        // Target height ~180 units (fits well in camera view)
+        const targetHeight = 180;
+        // Avoid division by zero if model is empty
+        const scaleFactor = size.y > 0 ? targetHeight / size.y : 1;
+
+        object.scale.set(scaleFactor, scaleFactor, scaleFactor);
+
+        // Re-calculate box to position correctly
+        const scaledBox = new THREE.Box3().setFromObject(object);
+        const scaledCenter = scaledBox.getCenter(new THREE.Vector3());
+
+        // Center X/Z, Put bottom at Y=-100
+        object.position.x = -scaledCenter.x;
+        object.position.z = -scaledCenter.z;
+        object.position.y = -100 - scaledBox.min.y;
+        // ---------------------------
+
+        // Load embedded animations
+        mixer = new THREE.AnimationMixer(object);
+
+        console.log("Loaded animations:", object.animations);
+        if (object.animations && object.animations.length > 0) {
+          object.animations.forEach(anim => {
+            animations[anim.name] = anim;
+          });
+          // Play first animation as idle
+          const action = mixer.clipAction(object.animations[0]);
+          action.play();
+        }
+
+        // Apply Texture
+        const textureLoader = new THREE.TextureLoader();
+        textureLoader.load(texturePath, function (texture) {
+          object.traverse(function (child) {
+            if (child.isMesh) {
+              child.material.map = texture;
+            }
+          });
+        }, undefined, (err) => console.error("Texture error", err));
+
+        scene.add(object);
+
+        // Remove debug message if exists
+        const debugMsg = document.getElementById('loading-debug');
+        if (debugMsg) debugMsg.remove();
+
+      }, function (xhr) {
+        // Progress
+        console.log((xhr.loaded / xhr.total * 100) + '% loaded');
+      }, function (e) {
+        console.error('Error loading FBX:', e);
+        const errDiv = document.createElement('div');
+        errDiv.style.position = 'fixed';
+        errDiv.style.top = '50%';
+        errDiv.style.left = '50%';
+        errDiv.style.transform = 'translate(-50%, -50%)';
+        errDiv.style.background = 'rgba(255,0,0,0.8)';
+        errDiv.style.color = 'white';
+        errDiv.style.padding = '20px';
+        errDiv.zIndex = '99999';
+        errDiv.textContent = 'Error loading 3D Cat: ' + e.message;
+        document.body.appendChild(errDiv);
+      });
+
+      renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+      renderer.setPixelRatio(window.devicePixelRatio);
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      container.appendChild(renderer.domElement);
+
+      window.addEventListener('resize', onWindowResize);
+
+      // Expose function to global scope
+      window.playCatAnimation = function (type) {
+        if (!mixer || !model || !model.animations.length) return;
+
+        console.log("Playing animation:", type);
+        // If we have specific animations, map them. 
+        // Since we don't know exact names, we might just speed up the current one or switch index.
+        // For now, let's just make it jump physically if no "Jump" anim found, or switch clip.
+
+        // Simple procedural jump if no clip named 'Jump'
+        let jumpAnim = model.animations.find(a => a.name.toLowerCase().includes('jump'));
+
+        if (jumpAnim) {
+          const action = mixer.clipAction(jumpAnim);
+          action.reset();
+          action.play();
+        } else {
+          // Procedural Jump
+          playProceduralJump();
+        }
+      };
+    }
+
+    // Procedural Jump Logic
+    let isJumping = false;
+    function playProceduralJump() {
+      if (isJumping || !model) return;
+      isJumping = true;
+
+      const startY = model.position.y;
+      const jumpHeight = 50;
+      const duration = 500; // ms
+      const startTime = Date.now();
+
+      function updateJump() {
+        const now = Date.now();
+        const progress = Math.min((now - startTime) / duration, 1);
+
+        // Parabola: 4 * x * (1 - x)
+        const height = 4 * progress * (1 - progress) * jumpHeight;
+        model.position.y = startY + height;
+
+        // Rotation for fun
+        model.rotation.y += 0.2;
+
+        if (progress < 1) {
+          requestAnimationFrame(updateJump);
+        } else {
+          model.position.y = startY;
+          isJumping = false;
+          // Snap rotation back or keep it? Keep it is funner.
+        }
+      }
+      updateJump();
+    }
+
+    function onWindowResize() {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const delta = clock.getDelta();
+      if (mixer) mixer.update(delta);
+      renderer.render(scene, camera);
+    }
+  </script>
+</body>
+
+</html>
